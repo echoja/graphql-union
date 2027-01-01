@@ -11,11 +11,16 @@ import { TypedDocumentNode as DocumentNode } from "@graphql-typed-document-node/
  * 3. It does not support dead code elimination, so it will add unused operations.
  *
  * Therefore it is highly recommended to use the babel or swc plugin for production.
+ * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
-const documents = {
+type Documents = {
+  "\n      query Example {\n        books {\n          ... on Novel {\n            author\n            title\n            genre\n          }\n          ... on Comic {\n            author\n            title\n            illustrator\n          }\n          ... on Biography {\n            author\n            title\n            subject\n          }\n        }\n      }\n    ": typeof types.ExampleDocument;
+  "\n      query BooksByType($type: BookType) {\n        books(type: $type) {\n          __typename\n          ... on Novel {\n            author\n            title\n            genre\n          }\n          ... on Comic {\n            author\n            title\n            illustrator\n          }\n          ... on Biography {\n            author\n            title\n            subject\n          }\n        }\n      }\n    ": typeof types.BooksByTypeDocument;
+};
+const documents: Documents = {
   "\n      query Example {\n        books {\n          ... on Novel {\n            author\n            title\n            genre\n          }\n          ... on Comic {\n            author\n            title\n            illustrator\n          }\n          ... on Biography {\n            author\n            title\n            subject\n          }\n        }\n      }\n    ":
     types.ExampleDocument,
-  "\n      query BooksByType($type: BookType) {\n        books(type: $type) {\n          ... on Novel {\n            author\n            title\n            genre\n          }\n          ... on Comic {\n            author\n            title\n            illustrator\n          }\n          ... on Biography {\n            author\n            title\n            subject\n          }\n        }\n      }\n    ":
+  "\n      query BooksByType($type: BookType) {\n        books(type: $type) {\n          __typename\n          ... on Novel {\n            author\n            title\n            genre\n          }\n          ... on Comic {\n            author\n            title\n            illustrator\n          }\n          ... on Biography {\n            author\n            title\n            subject\n          }\n        }\n      }\n    ":
     types.BooksByTypeDocument,
 };
 
@@ -43,8 +48,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n      query BooksByType($type: BookType) {\n        books(type: $type) {\n          ... on Novel {\n            author\n            title\n            genre\n          }\n          ... on Comic {\n            author\n            title\n            illustrator\n          }\n          ... on Biography {\n            author\n            title\n            subject\n          }\n        }\n      }\n    ",
-): (typeof documents)["\n      query BooksByType($type: BookType) {\n        books(type: $type) {\n          ... on Novel {\n            author\n            title\n            genre\n          }\n          ... on Comic {\n            author\n            title\n            illustrator\n          }\n          ... on Biography {\n            author\n            title\n            subject\n          }\n        }\n      }\n    "];
+  source: "\n      query BooksByType($type: BookType) {\n        books(type: $type) {\n          __typename\n          ... on Novel {\n            author\n            title\n            genre\n          }\n          ... on Comic {\n            author\n            title\n            illustrator\n          }\n          ... on Biography {\n            author\n            title\n            subject\n          }\n        }\n      }\n    ",
+): (typeof documents)["\n      query BooksByType($type: BookType) {\n        books(type: $type) {\n          __typename\n          ... on Novel {\n            author\n            title\n            genre\n          }\n          ... on Comic {\n            author\n            title\n            illustrator\n          }\n          ... on Biography {\n            author\n            title\n            subject\n          }\n        }\n      }\n    "];
 
 export function gql(source: string) {
   return (documents as any)[source] ?? {};
