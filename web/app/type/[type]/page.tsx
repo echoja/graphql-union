@@ -6,12 +6,14 @@ import { client } from "@/graphql";
 export default async function Books({
   params,
 }: {
-  params: { type: BookType };
+  params: Promise<{ type: BookType }>;
 }) {
+  const { type } = await params;
   const res = await client.query({
     query: gql(/* GraphQL */ `
       query BooksByType($type: BookType) {
         books(type: $type) {
+          __typename
           ... on Novel {
             author
             title
@@ -31,12 +33,13 @@ export default async function Books({
       }
     `),
     variables: {
-      type: params.type,
+      type,
     },
   });
+  if (!res.data) throw new Error("No books returned");
   return (
     <main>
-      <h1 className="m-10 text-3xl font-bold">{params.type}</h1>
+      <h1 className="m-10 text-3xl font-bold">{type}</h1>
       {res.data.books.map((book) => {
         switch (book.__typename) {
           case "Novel":
